@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="home.css">
+</head>
+<style>
+    .sidebar ul {
+        list-style: none;
+        padding: 0px;
+        margin: 0px;
+    }
+
+    .sidebar li {
+        display: inline-block;
+        margin: 0px;
+    }
+
+    #main-nav a {
+        padding: 5px 15px;
+        color: rgb(21, 6, 6);
+        text-decoration: none;
+        border-radius: 5px;
+        box-shadow: inset 0px -0px 20px rgba(36, 67, 38, 0.868);
+        margin: 10px 2px;
+    }
+
+    footer {
+        text-align: center;
+        padding: 15px;
+        margin-top: 20px;
+        background-color: #f1f1f1;
+        border-top: 1px solid #ccc;
+        font-family: sans-serif;
+    }
+
+    header {
+        background-color: #333;
+        color: white;
+        padding: 15px 20px;
+        text-align: center;
+        font-family: sans-serif;
+    }
+
+    header h1 {
+        margin: 0;
+        font-size: 24px;
+    }
+</style>
+
+
+<body>
+    <div id="root" style="background-color: rgb(220, 218, 218);margin: 0px;padding: 0px;">
+        <header>
+            <h1>My Demo App</h1>
+        </header>
+        <nav id="main-nav" class="sidebar">
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#profile">Profile</a></li>
+                <li><a href="#products">products</a></li>
+            </ul>
+        </nav>
+        <div id="main-page" style="width: 1000px;height:500px"></div>
+
+        <footer>
+            <p>&copy; 2026 Demo Project. All rights reserved.</p>
+        </footer>
+    </div>
+    <script src="home.js"></script>
+    <script src="router.js"></script>
+</body>
+
+</html>

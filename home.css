@@ -1,0 +1,20 @@
+.home-container {
+    background-color: beige;
+    height: 100%;
+}
+
+.home-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 100px);
+    grid-template-rows: repeat(4, 100px);
+    gap: 10px;
+    padding: 20px;
+}
+
+.home-grid-item {
+    background-color: #add8e6;
+    border: 1px solid #0000ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
