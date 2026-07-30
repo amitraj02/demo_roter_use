@@ -1,36 +1,36 @@
 import React from 'react';
 
 function Navbar({ activeTab, setActiveTab }) {
-  const navItems = [
-    { id: 'home', label: 'Home' },
-    { id: 'projectInfo', label: 'Project Info' },
-    { id: 'profile', label: 'Profile' }
-  ];
-
   return (
     <nav className="navbar">
       <div className="nav-container">
-        <div className="nav-logo">
-          <span className="logo-icon">⚛️</span>
-          <span className="logo-text">AmitReact</span>
-        </div>
+        <div className="nav-logo">MyLearningApp</div>
         <ul className="nav-menu">
-          {navItems.map((item) => (
-            <li key={item.id} className="nav-item">
-              <button
-                className={`nav-link ${activeTab === item.id ? 'active' : ''}`}
-                onClick={() => setActiveTab(item.id)}
-              >
-                {item.label}
-              </button>
-            </li>
-          ))}
+          <li className="nav-item">
+            <button
+              className={`nav-link ${activeTab === 'home' ? 'active' : ''}`}
+              onClick={() => setActiveTab('home')}
+            >
+              Home
+            </button>
+          </li>
+          <li className="nav-item">
+            <button
+              className={`nav-link ${activeTab === 'projectInfo' ? 'active' : ''}`}
+              onClick={() => setActiveTab('projectInfo')}
+            >
+              Project Info
+            </button>
+          </li>
+          <li className="nav-item">
+            <button
+              className={`nav-link ${activeTab === 'profile' ? 'active' : ''}`}
+              onClick={() => setActiveTab('profile')}
+            >
+              Profile
+            </button>
+          </li>
         </ul>
-        <div className="nav-actions">
-          <button className="btn-primary-sm" onClick={() => setActiveTab('profile')}>
-            My Profile
-          </button>
-        </div>
       </div>
     </nav>
   );
