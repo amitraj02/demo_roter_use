@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Navbar from './components/Navbar'
 import Home from './components/Home'
 import ProjectInfo from './components/ProjectInfo'
+import ProjectFlowDiagram from './components/ProjectFlowDiagram'
 import Profile from './components/Profile'
 
 function App() {
@@ -13,6 +14,8 @@ function App() {
         return <Home />;
       case 'projectInfo':
         return <ProjectInfo />;
+      case 'projectFlowDiagram':
+        return <ProjectFlowDiagram />;
       case 'profile':
         return <Profile />;
       default:
