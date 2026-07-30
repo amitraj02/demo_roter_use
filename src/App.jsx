@@ -1,13 +1,33 @@
+import { useState } from 'react'
+import Navbar from './components/Navbar'
+import Home from './components/Home'
+import ProjectInfo from './components/ProjectInfo'
+import Profile from './components/Profile'
 
 function App() {
+  const [activeTab, setActiveTab] = useState('home');
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'home':
+        return <Home />;
+      case 'projectInfo':
+        return <ProjectInfo />;
+      case 'profile':
+        return <Profile />;
+      default:
+        return <Home />;
+    }
+  };
 
   return (
-    <div className="card">
-      <h1>Amitraj Demo react project</h1>
-      <p>This is a simple react project</p>
-      <button>Click me but not work</button> 
-    </div>
-  )
+    <>
+      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
+      <main>
+        {renderContent()}
+      </main>
+    </>
+  );
 }
 
 export default App
