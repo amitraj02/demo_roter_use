@@ -8,10 +8,10 @@ function Profile() {
           <div className="profile-avatar">A</div>
           <div className="profile-titles">
             <h2>Amit's Profile</h2>
-            <p>Student / Beginner Developer</p>
+            <p>A Siimple demo of react</p>
           </div>
         </div>
-        
+
         <div className="bio">
           <p><strong>About Me:</strong> I am learning web development. I started with HTML, CSS, and JavaScript, and now I am learning React and Vite.</p>
           <p style={{ marginTop: '10px' }}><strong>My Goals:</strong> Build real-world projects, learn routing, and practice state management.</p>

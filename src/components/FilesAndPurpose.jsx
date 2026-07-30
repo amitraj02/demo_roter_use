@@ -46,7 +46,11 @@ function FilesAndPurpose() {
           </tbody>
         </table>
       </div>
+      <div>
+        project files table end
+      </div>
     </div>
+
   );
 }
 
