@@ -3,6 +3,7 @@ import Navbar from './components/Navbar'
 import Home from './components/Home'
 import ProjectInfo from './components/ProjectInfo'
 import ProjectFlowDiagram from './components/ProjectFlowDiagram'
+import FilesAndPurpose from './components/FilesAndPurpose'
 import Profile from './components/Profile'
 
 function App() {
@@ -16,6 +17,8 @@ function App() {
         return <ProjectInfo />;
       case 'projectFlowDiagram':
         return <ProjectFlowDiagram />;
+      case 'filesAndPurpose':
+        return <FilesAndPurpose />;
       case 'profile':
         return <Profile />;
       default:

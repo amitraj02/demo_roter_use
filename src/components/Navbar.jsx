@@ -32,6 +32,14 @@ function Navbar({ activeTab, setActiveTab }) {
           </li>
           <li className="nav-item">
             <button
+              className={`nav-link ${activeTab === 'filesAndPurpose' ? 'active' : ''}`}
+              onClick={() => setActiveTab('filesAndPurpose')}
+            >
+              files&purpos
+            </button>
+          </li>
+          <li className="nav-item">
+            <button
               className={`nav-link ${activeTab === 'profile' ? 'active' : ''}`}
               onClick={() => setActiveTab('profile')}
             >
