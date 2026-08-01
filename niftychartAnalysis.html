@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nifty Daily Chart</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+        }
+
+        .chart-wrapper {
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .chart-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+            min-height: 420px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .chart-title {
+            margin: 0;
+            color: #1f2937;
+            font-size: 22px;
+        }
+
+        .chart-date {
+            color: #4b5563;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px 10px;
+        }
+
+        .control-group label {
+            font-size: 13px;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .control-group select {
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-size: 13px;
+            background: white;
+        }
+
+        .timeframe-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .timeframe-group label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .chart-body {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 10px;
+            background: linear-gradient(180deg, #fafbff 0%, #f5f7fb 100%);
+        }
+
+        .chart-svg {
+            width: 100%;
+            height: 420px;
+            display: block;
+        }
+
+        .chart-loading {
+            color: #6b7280;
+            font-size: 14px;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="chart-wrapper">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h2 class="chart-title">Nifty Daily Chart</h2>
+                <div id="chart-date" class="chart-date"></div>
+            </div>
+            <div class="controls">
+                <div class="timeframe-group" role="radiogroup" aria-label="Chart timeframe">
+                    <strong>Time:</strong>
+                    <label><input type="radio" name="timeframe" value="1" checked> 1 min</label>
+                    <label><input type="radio" name="timeframe" value="3"> 3 min</label>
+                    <label><input type="radio" name="timeframe" value="5"> 5 min</label>
+                </div>
+                <div class="control-group">
+                    <label for="date-select">Select Date</label>
+                    <select id="date-select"></select>
+                </div>
+            </div>
+            <div class="chart-body">
+                <div id="candle-chart" class="chart-loading">Loading candle chart...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dateEl = document.getElementById('chart-date');
+        const chartContainer = document.getElementById('candle-chart');
+        const dateSelectEl = document.getElementById('date-select');
+        const timeframeInputs = document.querySelectorAll('input[name="timeframe"]');
+        let candleData = [];
+        let groupedByDate = new Map();
+        let selectedInterval = 1;
+
+        function formatDate(value) {
+            const [datePart] = value.split(' ');
+            const [year, month, day] = datePart.split('-').map(Number);
+            return new Date(year, month - 1, day).toLocaleDateString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        function formatTime(value) {
+            const [, timePart] = value.split(' ');
+            const [hour, minute] = timePart.split(':').map(Number);
+            const suffix = hour >= 12 ? 'PM' : 'AM';
+            const hour12 = hour % 12 || 12;
+            return `${hour12}:${String(minute).padStart(2, '0')} ${suffix}`;
+        }
+
+        function getMarketTimeLabel(value, isStart) {
+            return isStart ? '09:15 AM' : '03:30 PM';
+        }
+
+        function getTimeIntervals(candles) {
+            const start = new Date(candles[0].timestamp);
+            const end = new Date(candles[candles.length - 1].timestamp);
+            const ticks = [];
+            const current = new Date(start);
+            current.setMinutes(Math.floor(current.getMinutes() / 30) * 30, 0, 0);
+
+            while (current <= end) {
+                ticks.push(new Date(current));
+                current.setMinutes(current.getMinutes() + 30);
+            }
+            return ticks;
+        }
+
+        function parseCsv(text) {
+            const rows = text.trim().split(/\r?\n/).filter(Boolean);
+            return rows.slice(1).map((row) => {
+                const [timestamp, open, high, low, close] = row.split(',');
+                return {
+                    timestamp,
+                    open: Number(open),
+                    high: Number(high),
+                    low: Number(low),
+                    close: Number(close)
+                };
+            }).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+        }
+
+        function groupCandlesByDate(candles) {
+            const grouped = new Map();
+            candles.forEach((candle) => {
+                const dateKey = candle.timestamp.split(' ')[0];
+                if (!grouped.has(dateKey)) {
+                    grouped.set(dateKey, []);
+                }
+                grouped.get(dateKey).push(candle);
+            });
+            return grouped;
+        }
+
+        function aggregateCandles(candles, interval) {
+            if (interval <= 1 || candles.length === 0) {
+                return candles;
+            }
+
+            const aggregated = [];
+            for (let i = 0; i < candles.length; i += interval) {
+                const group = candles.slice(i, i + interval);
+                if (!group.length) continue;
+
+                aggregated.push({
+                    timestamp: group[group.length - 1].timestamp,
+                    open: group[0].open,
+                    high: Math.max(...group.map((item) => item.high)),
+                    low: Math.min(...group.map((item) => item.low)),
+                    close: group[group.length - 1].close
+                });
+            }
+            return aggregated;
+        }
+
+        function populateDateSelector(grouped) {
+            const dates = Array.from(grouped.keys()).sort();
+            dateSelectEl.innerHTML = dates.map((date) => `<option value="${date}">${formatDate(`${date} 00:00:00`)}</option>`).join('');
+            dateSelectEl.value = dates[dates.length - 1] || '';
+        }
+
+        function renderChart(candles, selectedDate) {
+            if (!candles || candles.length === 0) {
+                chartContainer.innerHTML = '<div class="chart-loading">No candles available for the selected date.</div>';
+                return;
+            }
+
+            const width = 900;
+            const height = 420;
+            const padding = { top: 20, right: 30, bottom: 55, left: 70 };
+            const chartWidth = width - padding.left - padding.right;
+            const chartHeight = height - padding.top - padding.bottom;
+
+            const minLow = Math.min(...candles.map((c) => c.low));
+            const maxHigh = Math.max(...candles.map((c) => c.high));
+            const priceStep = 20;
+            const minValue = Math.floor(minLow / priceStep) * priceStep;
+            const maxValue = Math.ceil(maxHigh / priceStep) * priceStep;
+            const priceTicks = [];
+            for (let value = minValue; value <= maxValue; value += priceStep) {
+                priceTicks.push(value);
+            }
+
+            const step = chartWidth / Math.max(candles.length, 1);
+            const candleWidth = Math.max(4, step * 0.6);
+
+            const toY = (value) => padding.top + chartHeight - ((value - minValue) / (maxValue - minValue)) * chartHeight;
+            const toX = (index) => padding.left + index * step + step / 2;
+
+            let svg = `<svg class="chart-svg" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">`;
+            svg += `<rect x="0" y="0" width="${width}" height="${height}" rx="12" fill="#fff"></rect>`;
+
+            priceTicks.forEach((value, index) => {
+                const y = padding.top + (chartHeight / (priceTicks.length - 1)) * index;
+                svg += `<line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" stroke="#e5e7eb" stroke-width="1"></line>`;
+                svg += `<text x="${width - 12}" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="12">${value}</text>`;
+            });
+
+            svg += `<line x1="${padding.left}" y1="${padding.top}" x2="${padding.left}" y2="${height - padding.bottom}" stroke="#94a3b8" stroke-width="1"></line>`;
+            svg += `<line x1="${padding.left}" y1="${height - padding.bottom}" x2="${width - padding.right}" y2="${height - padding.bottom}" stroke="#94a3b8" stroke-width="1"></line>`;
+
+            const firstTime = getMarketTimeLabel(candles[0].timestamp, true);
+            const lastTime = getMarketTimeLabel(candles[candles.length - 1].timestamp, false);
+            svg += `<text x="${padding.left}" y="${height - padding.bottom + 20}" text-anchor="start" fill="#64748b" font-size="12">${firstTime}</text>`;
+            svg += `<text x="${width - padding.right}" y="${height - padding.bottom + 20}" text-anchor="end" fill="#64748b" font-size="12">${lastTime}</text>`;
+
+            const timeTicks = getTimeIntervals(candles);
+            timeTicks.forEach((tick) => {
+                const tickIndex = candles.findIndex((candle) => new Date(candle.timestamp).getTime() >= tick.getTime());
+                if (tickIndex === -1) return;
+                const x = toX(tickIndex);
+                const label = formatTime(tick.toISOString().slice(0, 19).replace('T', ' '));
+                svg += `<line x1="${x}" y1="${height - padding.bottom}" x2="${x}" y2="${height - padding.bottom + 6}" stroke="#94a3b8" stroke-width="1"></line>`;
+                svg += `<text x="${x}" y="${height - padding.bottom + 20}" text-anchor="middle" fill="#64748b" font-size="10">${label}</text>`;
+            });
+
+            candles.forEach((candle, index) => {
+                const x = toX(index);
+                const highY = toY(candle.high);
+                const lowY = toY(candle.low);
+                const openY = toY(candle.open);
+                const closeY = toY(candle.close);
+                const isUp = candle.close >= candle.open;
+                const color = isUp ? '#16a34a' : '#dc2626';
+                const bodyTop = Math.min(openY, closeY);
+                const bodyHeight = Math.max(2, Math.abs(closeY - openY));
+                const bodyLeft = x - candleWidth / 2;
+
+                svg += `<line x1="${x}" y1="${highY}" x2="${x}" y2="${lowY}" stroke="${color}" stroke-width="1.5"></line>`;
+                svg += `<rect x="${bodyLeft}" y="${bodyTop}" width="${candleWidth}" height="${bodyHeight}" rx="2" fill="${color}"></rect>`;
+            });
+
+            svg += `</svg>`;
+            chartContainer.innerHTML = svg;
+
+            if (dateEl) {
+                dateEl.textContent = selectedDate ? formatDate(`${selectedDate} 00:00:00`) : 'No data';
+            }
+        }
+
+        function renderCurrentChart() {
+            const selectedDate = dateSelectEl.value || Array.from(groupedByDate.keys()).pop();
+            const candles = groupedByDate.get(selectedDate) || [];
+            const visibleCandles = aggregateCandles(candles, selectedInterval);
+            renderChart(visibleCandles, selectedDate);
+        }
+
+        async function loadChart() {
+            try {
+                const response = await fetch('./NIFTY_HOLC.csv');
+                if (!response.ok) throw new Error('CSV file could not be loaded');
+                const csvText = await response.text();
+                candleData = parseCsv(csvText);
+                groupedByDate = groupCandlesByDate(candleData);
+                populateDateSelector(groupedByDate);
+                renderCurrentChart();
+            } catch (error) {
+                chartContainer.innerHTML = `<div class="chart-loading">Unable to load chart data: ${error.message}</div>`;
+            }
+        }
+
+        dateSelectEl.addEventListener('change', renderCurrentChart);
+        timeframeInputs.forEach((input) => {
+            input.addEventListener('change', (event) => {
+                selectedInterval = Number(event.target.value);
+                renderCurrentChart();
+            });
+        });
+
+        loadChart();
+    </script>
+</body>
+</html>
